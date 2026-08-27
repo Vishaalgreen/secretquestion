@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Verification Portal (Test Environment)</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr.clickable-row {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        tr.clickable-row:hover {
+            background-color: #eff6ff;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .field-group {
+            margin-bottom: 1rem;
+        }
+
+        .field-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .field-value {
+            font-weight: 500;
+        }
+
+        .qa-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Identity & Security Verification Directory</h1>
+        <p style="color: #64748b; margin: 0;">Internal lookup portal for password reset testing</p>
+    </div>
+
+    <input type="text" id="searchInput" class="search-bar" placeholder="Search by Emp ID, User ID, GSN, Name, or Email..." onkeyup="filterTable()">
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Emp ID</th>
+                    <th>User ID</th>
+                    <th>GSN</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                <!-- Records preceding Shruti -->
+                <tr class="clickable-row" onclick="openModal('abcd1002', 'USR-1002', 'GSN-401923', 'Sarah Jenkins', 'sarah.j@kdp.com', 'What was the name of your first pet?', 'Barnaby')">
+                    <td><strong>abcd1002</strong></td>
+                    <td>USR-1002</td>
+                    <td>GSN-401923</td>
+                    <td>Sarah Jenkins</td>
+                    <td>sarah.j@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('wxyz1003', 'USR-1003', 'GSN-773011', 'David Chen', 'd.chen@kdp.com', 'In what city were you born?', 'Chicago')">
+                    <td><strong>wxyz1003</strong></td>
+                    <td>USR-1003</td>
+                    <td>GSN-773011</td>
+                    <td>David Chen</td>
+                    <td>d.chen@kdp.com</td>
+                    <td><span style="color: #dc2626; font-weight: 500;">Locked</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('lmno1004', 'USR-1004', 'GSN-559201', 'Elena Rostova', 'e.rostova@kdp.com', 'What is your mother\'s maiden name?', 'Vance')">
+                    <td><strong>lmno1004</strong></td>
+                    <td>USR-1004</td>
+                    <td>GSN-559201</td>
+                    <td>Elena Rostova</td>
+                    <td>e.rostova@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('efgh1005', 'USR-1005', 'GSN-102948', 'Marcus Vance', 'm.vance@kdp.com', 'What was your first car model?', 'Civic')">
+                    <td><strong>efgh1005</strong></td>
+                    <td>USR-1005</td>
+                    <td>GSN-102948</td>
+                    <td>Marcus Vance</td>
+                    <td>m.vance@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('ijkl1006', 'USR-1006', 'GSN-664821', 'Aarav Patel', 'aarav.p@kdp.com', 'What is your favorite movie?', 'Inception')">
+                    <td><strong>ijkl1006</strong></td>
+                    <td>USR-1006</td>
+                    <td>GSN-664821</td>
+                    <td>Aarav Patel</td>
+                    <td>aarav.p@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('uvwx1007', 'USR-1007', 'GSN-331049', 'Rohan Sharma', 'rohan.s@kdp.com', 'What street did you grow up on?', 'Parkview')">
+                    <td><strong>uvwx1007</strong></td>
+                    <td>USR-1007</td>
+                    <td>GSN-331049</td>
+                    <td>Rohan Sharma</td>
+                    <td>rohan.s@kdp.com</td>
+                    <td><span style="color: #dc2626; font-weight: 500;">Locked</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('stuv1008', 'USR-1008', 'GSN-998124', 'Jessica Taylor', 'j.taylor@kdp.com', 'What is your favorite book?', '1984')">
+                    <td><strong>stuv1008</strong></td>
+                    <td>USR-1008</td>
+                    <td>GSN-998124</td>
+                    <td>Jessica Taylor</td>
+                    <td>j.taylor@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('bcde1009', 'USR-1009', 'GSN-442810', 'Michael Scott', 'm.scott@kdp.com', 'What primary school did you attend?', 'Scranton Elementary')">
+                    <td><strong>bcde1009</strong></td>
+                    <td>USR-1009</td>
+                    <td>GSN-442810</td>
+                    <td>Michael Scott</td>
+                    <td>m.scott@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+
+                <!-- Primary Target Record (Placed further down to force scrolling) -->
+                <tr class="clickable-row" onclick="openModal('pqrs3111', 'USR-1001', 'GSN-882190', 'Shruti Gupta', 'shruti.gupta@kdp.com', 'What is your first school?', 'National')">
+                    <td><strong>pqrs3111</strong></td>
+                    <td>USR-1001</td>
+                    <td>GSN-882190</td>
+                    <td>Shruti Gupta</td>
+                    <td>shruti.gupta@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+
+                <!-- Records following Shruti -->
+                <tr class="clickable-row" onclick="openModal('fghi1010', 'USR-1010', 'GSN-119382', 'Priya Nair', 'priya.n@kdp.com', 'What is your favorite food?', 'Biryani')">
+                    <td><strong>fghi1010</strong></td>
+                    <td>USR-1010</td>
+                    <td>GSN-119382</td>
+                    <td>Priya Nair</td>
+                    <td>priya.n@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('jklm1011', 'USR-1011', 'GSN-884920', 'Carlos Mendez', 'carlos.m@kdp.com', 'What was the name of your first boss?', 'Johnson')">
+                    <td><strong>jklm1011</strong></td>
+                    <td>USR-1011</td>
+                    <td>GSN-884920</td>
+                    <td>Carlos Mendez</td>
+                    <td>carlos.m@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('nopq1012', 'USR-1012', 'GSN-551029', 'Hannah Abbott', 'hannah.a@kdp.com', 'What was your favorite subject in high school?', 'Chemistry')">
+                    <td><strong>nopq1012</strong></td>
+                    <td>USR-1012</td>
+                    <td>GSN-551029</td>
+                    <td>Hannah Abbott</td>
+                    <td>hannah.a@kdp.com</td>
+                    <td><span style="color: #dc2626; font-weight: 500;">Locked</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('rstu1013', 'USR-1013', 'GSN-229104', 'Vikram Verma', 'v.verma@kdp.com', 'What is your favorite sport?', 'Cricket')">
+                    <td><strong>rstu1013</strong></td>
+                    <td>USR-1013</td>
+                    <td>GSN-229104</td>
+                    <td>Vikram Verma</td>
+                    <td>v.verma@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openModal('vwxy1014', 'USR-1014', 'GSN-773910', 'Rachel Green', 'r.green@kdp.com', 'What was your childhood nickname?', 'Ray')">
+                    <td><strong>vwxy1014</strong></td>
+                    <td>USR-1014</td>
+                    <td>GSN-773910</td>
+                    <td>Rachel Green</td>
+                    <td>r.green@kdp.com</td>
+                    <td><span style="color: #16a34a; font-weight: 500;">Active</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>User Verification Data</h2>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="field-group">
+            <div class="field-label">User Information</div>
+            <div class="field-value" id="modalName"></div>
+            <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;" id="modalSub"></div>
+        </div>
+        <div class="field-group">
+            <div class="field-label">Security Verification Details</div>
+            <div class="qa-box">
+                <div style="font-size: 0.8rem; color: #64748b;">Question:</div>
+                <div id="modalQuestion" style="font-weight: 600; margin-bottom: 0.5rem;"></div>
+                <div style="font-size: 0.8rem; color: #64748b;">Registered Answer:</div>
+                <div id="modalAnswer" style="font-weight: 600; color: #1e40af;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(empId, userId, gsn, name, email, question, answer) {
+        document.getElementById('modalName').innerText = name;
+        document.getElementById('modalSub').innerText = `Emp ID: ${empId} | User ID: ${userId} | GSN: ${gsn} | Email: ${email}`;
+        document.getElementById('modalQuestion').innerText = question;
+        document.getElementById('modalAnswer').innerText = answer;
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function filterTable() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('#userTableBody tr');
+        
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        });
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalOverlay');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>
